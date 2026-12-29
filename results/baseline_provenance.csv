@@ -1,0 +1,12 @@
+system,scope,inputs,workers,fidelity,notes
+LogNexus,full replay,16,4 x 1,ordered tokens and bytes compared,"three runs on 11 inputs, one on five, released threshold table"
+LogNexus-P,full replay,16,4 x 4,ordered tokens and bytes compared,one run per input
+Denum,full encoding,16,4,reconstruction not measured,"cstring header added, concurrent jobs capped at four, one run per input"
+LogLite-B,lower central block,16,released default,"tokens 16 of 16, bytes 15 of 16",BZ and BL recompress this stream with Zstandard 3 and XZ 6 and restore the same bytes
+LogLite-b,lower central block,16,released default,"tokens 15 of 16, bytes 4 of 16","the decoder crashed on Mac, whose archive size is still counted"
+"gzip 6, LZ4, Zstandard 3 and 19, XZ 6",full replay,16,4,byte identity,"29-byte frame header, same repeat rule as OSMIC"
+Same XZ (matched),full replay,16,4,byte identity,"the XZ filter of OSMIC on the raw blocks, one run per input"
+OSMIC (v2_mix),full replay,16,4,byte identity,"three runs on 11 inputs, one on five"
+Six variants of the predictive path,full replay,16,4,byte identity,same repeat rule as OSMIC
+"LogZip, LogReducer, LogShrink, Denum, LogNexus",published,16,as published,ordered tokens as published,Tables 1 to 3 of 10.1145/3832263. LogZip has 15 ratios and rates. LogShrink has 10 decoding rates
+Cray XT,supplementary collection,6,4,bytes and ordered tokens compared,five distinct prefixes

@@ -1,0 +1,18 @@
+{
+ "method": "v2_mix",
+ "frozen_utc": "2026-12-27T00:23:34.165536+00:00",
+ "executable_sha256": "7841f8f5eb367599dffb1f091310e281b879dad46e83e6fa59039dfde019368f",
+ "source": {
+  "code/bench/build.sh": "9ac61088a35944ba40dc5717bf4987431cfc59642496c6fbea81936459bc5c0a",
+  "code/bench/chunkio.cpp": "51e04c39957aa4c9b9d448d6b05c406ac2be6af7b639bdc69ec9b4ac6d2f2753",
+  "code/bench/coding.hpp": "1a784bca692f9a2c90db08a9b90e35824ccf5fce90859c15cc33179dc01ed646",
+  "code/bench/compare.py": "264fd2fb3a9a8519c1c903441f6d95e667e52e1a95e72c5f2214ba52cf657c9b",
+  "code/bench/tests/boundaries.py": "a46d9f16bdc7f7072e2afa6ac02228ed620c7829e69dadce063aeb7fa60cc2fc",
+  "code/bench/tests/density.cpp": "17783358c2c580b079d5b8227dae54a961d57b48d9f479c653786a5300d4a69d",
+  "code/bench/tests/integers.cpp": "21d87ead3d83aa93a7df669e4c795edfdfed12bac78c62b4f912dbdda0a67b37",
+  "code/bench/tests/roundtrip.py": "aedd9aed414be799f62fb306e8930d1b8c6ab062c9eb6f090741b2a0e502b63a",
+  "code/bench/tests/score_test.py": "4187c7402d443c185beca4be5988abbeec8bf4088df70a6a049188a44d16ecc8",
+  "code/bench/trial.py": "51adf96c6e052e004d74bd2b4fff07e423aad6a7a6c9fa045f7efb39b00fdb6e",
+  "code/bench/variants/density.hpp": "0ea3127b77c34a600b63d0aed5b39b79e5d157c59c45ebee67aca72009f2521f"
+ }
+}

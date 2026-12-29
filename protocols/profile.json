@@ -1,0 +1,72 @@
+{
+ "key": "osmic",
+ "title": "OSMIC",
+ "method": "v2_mix",
+ "header": "density",
+ "external": "XT",
+ "external_build": "cray_case.py",
+ "arms": [
+  "v2_plain",
+  "v2_elite",
+  "v2_hard",
+  "v2_atom",
+  "v2_c0_mix",
+  "d0_v2_mix"
+ ],
+ "matched": "matched",
+ "center": [
+  "v2_mix",
+  "v2_plain",
+  "v2_elite",
+  "v2_hard",
+  "v2_atom",
+  "v2_c0_mix",
+  "d0_v2_mix",
+  "v2_equal",
+  "v2_uniform",
+  "v2_winner",
+  "f0_v2_mix",
+  "t0_v2_mix",
+  "v2_s2_mix",
+  "a0_v2_mix",
+  "v2_fast",
+  "v2_full",
+  "matched"
+ ],
+ "extarms": [
+  "v2_mix",
+  "v2_plain",
+  "v2_elite",
+  "v2_hard",
+  "v2_atom",
+  "v2_c0_mix",
+  "d0_v2_mix",
+  "v2_equal",
+  "v2_uniform",
+  "v2_winner",
+  "f0_v2_mix",
+  "t0_v2_mix",
+  "v2_s2_mix",
+  "a0_v2_mix",
+  "v2_fast",
+  "v2_full",
+  "matched",
+  "xz6",
+  "zstd3"
+ ],
+ "checks": [
+  "integers",
+  "density"
+ ],
+ "tests": [
+  "v2_mix",
+  "v2_plain",
+  "v2_hard",
+  "v2_atom",
+  "v2_elite",
+  "d0_v2_mix",
+  "v2_c0_mix",
+  "matched"
+ ],
+ "family": 27
+}

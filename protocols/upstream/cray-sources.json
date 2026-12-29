@@ -1,0 +1,48 @@
+{
+  "source": "https://www.usenix.org/cfdr-data",
+  "items": [
+    {
+      "index": 0,
+      "link": "https://files.usenix.org/s3fs-public/cdn/4367-0807080346.tar.gz",
+      "name": "4367-0807080346.tar.gz",
+      "size": 27169838,
+      "sha256": "83fc3dbb9d72870c5af4ca74049b563e90ddedb201df7c280a24ede2230cb813"
+    },
+    {
+      "index": 1,
+      "link": "https://files.usenix.org/s3fs-public/cdn/4369-0807191808.tar.gz",
+      "name": "4369-0807191808.tar.gz",
+      "size": 20138471,
+      "sha256": "83d2f67c76c7e7b6989df0c23591681469de425c1777179536bbce3a051add5d"
+    },
+    {
+      "index": 2,
+      "link": "https://files.usenix.org/s3fs-public/cdn/4366-0809181018.tar.gz",
+      "name": "4366-0809181018.tar.gz",
+      "size": 46498008,
+      "sha256": "ee6060cf8f9531692f1767e607ba87fec163ec56ee2e43cdc92578927dc53ce8"
+    },
+    {
+      "index": 3,
+      "link": "https://files.usenix.org/s3fs-public/cdn/4371-0810082020.tar.gz",
+      "name": "4371-0810082020.tar.gz",
+      "size": 12103169,
+      "sha256": "6c2eeef21daa017bcbe84cde4d7eb524a26f2de21932949cdc618e33442ea641"
+    },
+    {
+      "index": 4,
+      "link": "https://files.usenix.org/s3fs-public/cdn/4370-0810151644.tar.gz",
+      "name": "4370-0810151644.tar.gz",
+      "size": 13719724,
+      "sha256": "77566b00ef9a962eaaad37289ca62eceaf32ca9b1196ba0797a69078a899223c"
+    },
+    {
+      "index": 5,
+      "link": "https://files.usenix.org/s3fs-public/cdn/4368-0811011951.tar.gz",
+      "name": "4368-0811011951.tar.gz",
+      "size": 24876342,
+      "sha256": "084772c171138fdc8988a7d02a3b1496cc3af0713f416641ecbf4de5d512b1b5"
+    }
+  ],
+  "received": "2026-12-27T00:00:56.128989+00:00"
+}

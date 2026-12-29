@@ -1,0 +1,64 @@
+{
+  "wins": 46,
+  "per_metric": [
+    14,
+    16,
+    16
+  ],
+  "printed_wins": 45,
+  "joint_wins": 45,
+  "joint_per_metric": [
+    14,
+    15,
+    16
+  ],
+  "ties": 0,
+  "gm_ratio": 4.650610694440306,
+  "gm_by_metric": [
+    1.1173211650860777,
+    3.331279591904501,
+    27.023453412788534
+  ],
+  "new": [
+    99.75958723185238,
+    79.43255045364337,
+    281.71989422229865
+  ],
+  "replay": [
+    88.1754521888493,
+    19.024967790396342,
+    8.488458490839157
+  ],
+  "printed": [
+    88.201625,
+    26.920625,
+    16.399875
+  ],
+  "higher_macro": [
+    true,
+    true,
+    true
+  ],
+  "above_published_macro": [
+    true,
+    true,
+    true
+  ],
+  "quantitative_gate": true,
+  "parallel_sensitivity": [
+    14,
+    15,
+    16
+  ],
+  "parallel_total": 45,
+  "metrics": [
+    "cr",
+    "cs",
+    "ds"
+  ],
+  "single_corpus_cr": 147.61196038047288,
+  "reference_corpus_cr": 110.15178591280565,
+  "total_archive": 443958151,
+  "reference_total": 594938452,
+  "cells": 48
+}
