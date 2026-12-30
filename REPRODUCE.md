@@ -32,6 +32,8 @@ git clone -c core.autocrlf=false URL osmic
 ./reproduce.sh ../osmic-output --pdf --font-dir /path/to/fonts
 ```
 
+Figures 1 and 2 use the codec traces in `results/worked_example.json`. Figure 3 pairs the ordinary packer and the full codec on each source. Figure 4 uses the frame records and the 270 generated channels. Figure 5 uses the probe counts and the six timed pairs per source in `results/inverse_observations.csv`. Pair zero is the warm-up. The whiskers show the measured minimum and maximum.
+
 The next command compares all generated blocks of a manuscript source with the observations.
 
 ```bash

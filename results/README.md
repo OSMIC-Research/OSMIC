@@ -1,6 +1,6 @@
 # Observations
 
-Sizes are in bytes, rates in MiB/s and times in seconds unless a column name says otherwise. No file contains log text.
+Sizes are in bytes, rates in MiB/s and times in seconds unless a column name says otherwise. No benchmark log text is included. The worked example contains generated records.
 
 | Files | Content |
 |---|---|
@@ -19,4 +19,4 @@ Sizes are in bytes, rates in MiB/s and times in seconds unless a column name say
 | `worked_example.json` | Output of `checks/worked_example.cpp` for the two diagrams |
 | `baseline_provenance`, `development` | Scope of each comparison and results on development inputs |
 
-In the frame tables, `values` counts all numbers, `modelled` those in predictive channels, `escaped` those outside all supports, `direct` those equal to a centre and `near_only` those covered by profiles alone. `overlap` counts values with several causes and `several` those with several distinct centres. LogNexus and the general compressors were measured once. All comparisons reuse these runs.
+In the frame tables, `values` counts all numbers, `modelled` those in predictive channels, `escaped` those outside all supports, `direct` those equal to a centre and `near_only` those covered by profiles alone. `overlap` counts values with several causes and `several` those with several distinct centres. Comparisons use the same recorded baseline runs. Default LogNexus, gzip, LZ4, Zstandard and XZ 6 have three repetitions for each of the 11 sources of at most 192 MiB and one for each of the five larger sources. LogNexus-P, Denum and the raw XZ filter have one run per source. The paired timing records use a separate schedule.

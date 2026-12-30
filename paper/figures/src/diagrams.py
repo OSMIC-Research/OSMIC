@@ -5,164 +5,203 @@ from matplotlib.patches import Rectangle
 
 from style import BLUE, GREEN, INK, ORANGE, SIZE, arrow, canvas, save
 
-KEY, FIELD, OTHER = '#cfe6df', '#f6d3b8', '#c3c8ce'
-# Colour and hatch of the three forecasts that support the example value, by codec index.
-CAUSE = {5: (BLUE, None), 7: (ORANGE, '////'), 2: (GREEN, 'xxxx')}
-RULES = ['previous value', 'same layout', 'same layout + change', 'left field', 'previous + key shift', 'same key', 'same layout + key shift', 'same key + change']
+FIELD = '#f6d3b8'
 
 
 def box(ax, x, y, w, h, face='white', edge=INK, lw=.6, z=2, **more):
     ax.add_patch(Rectangle((x, y), w, h, facecolor=face, edgecolor=edge, lw=lw, zorder=z, **more))
 
 
-def width_of(ax, text):
-    fig = ax.figure
-    t = ax.text(0, 0, text, fontsize=SIZE)
-    w = t.get_window_extent(fig.canvas.get_renderer()).width * 72 / fig.dpi
-    t.remove()
-    return w
-
-
 def writer(ax):
     return lambda x, y, s, **k: ax.text(x, y, s, va='baseline', fontsize=SIZE, zorder=8, **k)
 
 
-def bracket(ax, x, low, high, tip):
-    """A line along a whole column of a panel, with one arrow to the next panel."""
-    ax.plot([x - 2.5, x, x, x - 2.5], [high, high, low, low], color=INK, lw=.8, zorder=4)
-    arrow(ax, [(x, (low + high) / 2), (tip, (low + high) / 2)])
+# The two rows read in opposite directions. The centre band is the
+# transport boundary. It shows the logical contents, not byte offsets.
+HEIGHT = 255
 
 
 def overview(data, out, pdf):
-    log, e = data['records'], data['job_log']
-    height, line = 213, 12.3
-    fig, ax = canvas(height, 2)
-    put = writer(ax)
-    top = height - 11
-    bottom = top - 7 * line
-    # (a) Records of the example. The last one is coded next.
-    now = e['index']
-    job = log[now].split()[1]
-    history = [i for i in range(now) if log[i].split()[1] == job][-2:]
-    rows = [*history, None, *range(now - 4, now + 1)]
-    for n, i in enumerate(rows):
-        y = top - n * line
-        if i is None:
-            put(17, y + 2, '. . .')
-            continue
-        put(12, y, str(i), ha='right')
-        x = 17
-        for k, word in enumerate(log[i].split()[:4]):
-            w = width_of(ax, word)
-            if k in (1, 3):
-                hot = i == now and k == 3
-                box(ax, x - 1.2, y - 2.6, w + 2.4, 10.6, face=KEY if k == 1 else FIELD, edge=INK if hot else 'none', lw=.9, z=1)
-            put(x, y, word)
-            x += w + (3.2 if k in (0, 2) else 6)
-        put(x - 1, y + 2, '. . .')
-    bracket(ax, 107, bottom - 2, top + 7, 118)
-    # (b) The eight forecasts. Marks identify those that place mass on the coded value.
-    left = 129
-    for n, (rule, value) in enumerate(zip(RULES, e['centre'])):
-        y = top - n * line
-        if n in CAUSE:
-            box(ax, left - 8, y + .2, 5.6, 5.6, face=CAUSE[n][0], lw=.4, hatch=CAUSE[n][1])
-        put(left, y, rule)
-        put(left + 115, y, str(value), ha='right')
-    bracket(ax, 249.5, bottom - 2, top + 7, 260)
-    # (c) A window of the summed masses.
-    x0, step, lo, hi = 264, 12.95, 22, 31
-    total, v = e['total'], e['value']
-    base = bottom + 8.5
-    unit = 72 / .5456
-    table = {r[0]: r for r in e['support']}
-    shares = {}
-    for value in range(lo, hi + 1):
-        r = table[value]
-        parts = [r[3 + j] + r[11 + j] for j in range(8)]
-        shares[value] = r[2] / total
-        x, y = x0 + (value - lo) * step, base
-        stack = [(parts[j], *CAUSE[j]) for j in (5, 7)] + [(sum(parts) - parts[5] - parts[7], OTHER, None)]
-        for mass, color, hatch in stack:
-            h = mass / total * unit
-            if h > .12:
-                box(ax, x + 1.6, y, step - 3.2, h, face=color, lw=.4, hatch=hatch)
-                y += h
-        put(x + step / 2, base - 10.5, str(value), ha='center')
-    ax.plot([x0, x0 + 10 * step], [base, base], color=INK, lw=.6)
-    column = lambda value: x0 + (value - lo) * step
-    box(ax, column(v) + .5, base - 13, step - 1, 12, face='none', lw=.9, z=3)
-    put(column(v) + step - 1.6, base + shares[v] * unit + 3, f'{100 * shares[v]:.1f}%', ha='right')
-    put(column(v + 1) + step / 2, base + shares[v + 1] * unit + 3, f'{100 * shares[v + 1]:.1f}%', ha='center')
-    put(column(v + 2) + 1.6, base + shares[v + 2] * unit + 3, f'{100 * shares[v + 2]:.1f}%', ha='left')
-    # (d) Interval of the value above the blocks of the centres.
-    length, h, o = 240, 13.5, 3.0
-    scale = length / total
-    strip1, strip2 = 49, 19.5
-    parts = {j: table[v][3 + j] + table[v][11 + j] for j in CAUSE}
-    assert sum(parts.values()) == e['mass']
-    y = strip1 + h + 5
-    put(o, y, f'mass of {v}:', ha='left')
-    x = o + width_of(ax, f'mass of {v}:') + 5
-    for n, (j, mass) in enumerate(parts.items()):
-        box(ax, x, y + .2, 5.6, 5.6, face=CAUSE[j][0], lw=.4, hatch=CAUSE[j][1])
-        text = f'{mass:,}' + (' +' if n < 2 else f" = {e['mass']:,}")
-        put(x + 7.5, y, text)
-        x += 7.5 + width_of(ax, text) + 4
-    for r in e['support']:
-        value, begin, mass = r[:3]
-        hit = value == v
-        box(ax, o + begin * scale, strip1, mass * scale, h, face=FIELD if hit else 'white', lw=.9 if hit else .5, z=3 if hit else 2)
-        if mass * scale > 30:
-            put(o + (begin + mass / 2) * scale, strip1 + 3.6, f'{value}', ha='center')
-    box(ax, o + (total - e['escape']) * scale, strip1, e['escape'] * scale, h, lw=.5)
-    start = 0
-    for j in sorted(range(8), key=lambda j: (e['centre'][j], j)):
-        w = (e['weight'][j] + e['weight'][8 + j]) * e['scale']
-        color, hatch = CAUSE[j] if j in (5, 7) else (OTHER, None)
-        box(ax, o + start * scale, strip2, w * scale, h, face=color, lw=.5, hatch=hatch)
-        if j in (5, 7):
-            cx, text = o + (start + w / 2) * scale, f"centre {e['centre'][j]}"
-            if j == 7:
-                tw = width_of(ax, text) + 5
-                box(ax, cx - tw / 2, strip2 + 1.4, tw, h - 2.8, edge='none', z=5)
-            else:
-                pivot = cx
-            put(cx, strip2 + 3.6, text, ha='center', color='white' if j == 5 else INK)
-        start += w
-    box(ax, o + start * scale, strip2, e['escape'] * scale, h, lw=.5)
-    rank = o + e['rank'] * scale
-    ax.plot([rank, rank], [strip2 - 2.5, strip1 + h + 2.5], color=INK, lw=.9, ls=(0, (3, 1.6)), zorder=7)
-    put(rank + 3, strip1 - 11.5, f"rank {e['rank']:,}")
-    put(o + length, strip1 - 11.5, f'{total:,} ranks', ha='right')
-    # (e) The bracket before each probe, aligned with the columns of (c).
-    a, b = e['left'][e['pivot']], e['left'][e['pivot']] + e['width']
-    row, first = 12.3, 65
-    for n, (probe, low, high) in enumerate(zip(e['probe'], e['probe_start'], e['probe_end'])):
-        y = first - n * row
-        for value in range(a, b):
-            here = value == probe
-            box(ax, column(value), y, step, row - 1.4, face=(FIELD if value == v else '#d9dce0') if here else 'white', lw=.9 if here else .5, z=3 if here else 2)
-            put(column(value) + step / 2, y + 2.4, str(value), ha='center')
-        if e['rank'] < low:
-            b, text = probe, 'high'
-        elif e['rank'] >= high:
-            a, text = probe + 1, 'low'
+    """One reversible path through the production example, including its fallback."""
+    ex = data['job_log']
+    records = data['records']
+    i, x, r, total = ex['index'], ex['value'], ex['rank'], ex['total']
+    assert (data['layouts'], data['choice'], data['channels']) == (1, [0, 4, 0], 3)
+    assert len(records) == data['rows'] and data['raw_bytes'] == sum(len(t.encode()) + 1 for t in records)
+    cells = [q.split() for q in records]
+    assert i == 94 and cells[i] == ['job', str(ex['side']), 'step', str(x), 'took', '79', 'ms']
+    named = [j for j in range(i) if cells[j][1] == cells[i][1]]
+    shown = [*named[-2:], i - 2, i - 1, i]
+    assert shown == [77, 82, 92, 93, 94]
+    record = {a[0]: a for a in ex['support']}
+    mass = record[x][2]
+    a = record[x][1]
+    b = a + mass
+    assert mass == ex['mass'] and a == ex['start'] and a <= r < b
+    assert sum(q[2] for q in ex['support']) + ex['escape'] == total
+    causes = {j: record[x][3 + j] + record[x][11 + j] for j in range(8)}
+    active = sorted((j for j in causes if causes[j]), key=lambda j: -causes[j])
+    assert active == [5, 7, 2] and mass == sum(causes.values())
+    # These are the eight decoding blocks. Their ordering is independent
+    # of how much each individual forecast contributes to the target.
+    blocks, cursor = [], 0
+    for j in sorted(range(8), key=lambda j: (ex['centre'][j], j)):
+        width = (ex['weight'][j] + ex['weight'][8 + j]) * ex['scale']
+        blocks.append((cursor, width, j))
+        cursor += width
+    pivot = next(j for start, span, j in blocks if start <= r < start + span)
+    assert pivot == ex['pivot'] and cursor + ex['escape'] == total
+    low = ex['left'][pivot]
+    high = low + ex['width']
+    assert low <= x < high and ex['width'] == 8 and len(ex['probe']) == 4
+    fig, ax = canvas(HEIGHT)
+    dark, teal, rust = '#213d53', '#196463', '#a74814'
+    sheet, shade, pale, sand = '#f2f6f8', '#d3e5f5', '#cbe9e3', '#f9dfc7'
+    left, cut, joint, right = 2.2, 173.1, 189.1, 393.8
+    top, top_base, bot, floor = HEIGHT - 2.2, HEIGHT - 105.000, 101.100, 2.2
+
+    def txt(u, v, text, ha='center', color=INK, **opts):
+        ax.text(u, v, str(text), color=color, ha=ha, va='center', fontsize=SIZE, zorder=9, **opts)
+
+    def slab(l, h, base, upper, face, outline='none', z=1):
+        box(ax, l, base, h - l, upper - base, face=face, edge=outline, lw=.55, z=z)
+
+    def rule(l, h, y):
+        ax.plot([l, h], [y, y], color='#9cafba', lw=.5, zorder=3)
+
+    def phase(l, h, hi, lo, label, col):
+        slab(l, h, lo, hi, sheet, '#8ca3b0')
+        slab(l, h, hi - 14, hi, col)
+        txt((l + h) / 2, hi - 7.1, label, color='white')
+
+    def flow(x1, y1, x2, y2):
+        arrow(ax, [(x1, y1), (x2, y2)], dark, width=1.45, head=5.5)
+
+    phase(left, cut, top, top_base, '(a) Parse and route each channel', dark)
+    phase(joint, right, top, top_base, f'(b) Pool the forecast mass at {x}', dark)
+    phase(joint, right, bot, floor, '(c) Find the pivot support', teal)
+    phase(left, cut, bot, floor, '(d) Recover the record', teal)
+
+    # (a) The rows are an excerpt. Each field selection applies to an
+    # entire column of the block, including the rows omitted here.
+    cols = [19.2, 57, 99.5, 146.5]
+    for x0, name in zip(cols, ('row', 'job', 'step', 'ms')):
+        txt(x0, top - 21, name)
+    rule(6, cut - 4, top - 27.3)
+    for n, num in enumerate(shown):
+        y = top - 33.4 - 11.0 * n
+        if cells[num][1] == cells[i][1]:
+            slab(40.7, 73.3, y - 5.1, y + 5.1, pale)
+        if num == i:
+            slab(86.1, 112.9, y - 5.1, y + 5.1, sand, rust)
+        for x0, value in zip(cols, (num, cells[num][1], cells[num][3], cells[num][5])):
+            txt(x0, y, value)
+    rule(6, cut - 4, top - 83.5)
+    for x0, mode in zip(cols, ('mode', 'pack', 'predict', 'pack')):
+        txt(x0, top - 93.400, mode, color=rust if mode == 'predict' else dark)
+
+    # (b) Highlight the centres of contributing profiles. The encoder
+    # submits an interval to the range coder, not a stored integer rank.
+    mid = (joint + right) / 2
+    txt(joint + 5, top - 23.7, 'centres', 'left')
+    stop = joint + 37
+    for j, centre in enumerate(ex['centre']):
+        width = 29.2 if centre >= 1000 else 19.1
+        slab(stop, stop + width - .9, top - 29.2, top - 17.8, sand if j in active else 'white',
+             rust if j in active else '#a8b8c0', 3)
+        txt(stop + (width - .9) / 2, top - 23.7, centre)
+        stop += width
+    txt(mid, top - 39, f'M({x}) = ' + ' + '.join(f'{causes[j]:,}' for j in sorted(active)))
+    txt(mid, top - 51, f'{mass:,} of {total:,} ranks  ({100 * mass / total:.1f}%)', color=rust)
+    rule(joint + 5, right - 5, top - 58.4)
+    txt(joint + 5, top - 69.8, 'covered', 'left')
+    txt(right - 5, top - 69.8, f'code interval [{a:,}, {b:,})', 'right')
+    txt(joint + 5, top - 87.900, 'uncovered', 'left')
+    txt(right - 5, top - 87.900, 'code escape and pack residual', 'right')
+
+    # The fixed outer header is distinct from the XZ-compressed body.
+    hi, lo = top_base - 10.500, bot + 10.500
+    slab(left, 55, lo, hi, dark)
+    txt(28.6, (lo + hi) / 2 + 5.4, '29-byte', color='white')
+    txt(28.6, (lo + hi) / 2 - 5.4, 'header', color='white')
+    # The XZ member is prefixed by a base-128 length of its decoded body.
+    length = data['body_bytes']
+    length_bytes = max(1, (length.bit_length() + 6) // 7)
+    slab(57, 115, lo, hi, '#e2ebf1', dark)
+    txt(86, (lo + hi) / 2 + 5.4, 'size field')
+    txt(86, (lo + hi) / 2 - 5.4, f'{length_bytes} bytes')
+    slab(117, right, lo, hi, '#dce5eb', dark)
+    txt(255.4, hi - 6.5, f'XZ stream   ({length} bytes before compression)', color=dark)
+    rule(117.5, right - .5, hi - 13)
+    for (l, h), name in zip([(117, 201), (201, 264), (264, 342), (342, right)],
+                            ('layouts and modes', 'packed fields', 'arithmetic code', 'residuals')):
+        if l > 117:
+            ax.plot([l, l], [lo, hi - 13], lw=.55, color='#8a9ca7')
+        txt((l + h) / 2, (hi + lo - 13) / 2, name)
+
+    # (c) Use the same linear scale for the value intervals and the
+    # ordered blocks. The exact rank is inside both highlighted regions.
+    txt(mid, bot - 22.3, f'Expand XZ and decode rank {r:,}')
+    start, end, h = joint + 40.5, right - 4.5, 13.7
+    scale = (end - start) / total
+    upper, lower = bot - 43.4, bot - 65.0
+    for y, label in [(upper, 'values'), (lower, 'centres')]:
+        txt(start - 4, y + h / 2, label, 'right')
+        slab(start, end, y, y + h, 'white', dark)
+        slab(end - scale * ex['escape'], end, y, y + h, dark, dark, 3)
+    for value, begin, count, *_ in ex['support']:
+        x0 = start + begin * scale
+        slab(x0, x0 + count * scale, upper, upper + h, sand if value == x else 'white',
+             dark if count * scale >= .5 else 'none', 3)
+        if count * scale > 18:
+            txt(x0 + count * scale / 2, upper + h / 2, value)
+    for begin, count, j in blocks:
+        x0 = start + begin * scale
+        slab(x0, x0 + count * scale, lower, lower + h, pale if j == pivot else 'white',
+             dark if count * scale >= .5 else 'none', 3)
+        if count * scale > 18:
+            txt(x0 + count * scale / 2, lower + h / 2, ex['centre'][j])
+    for y in (upper, lower):
+        slab(start, end, y, y + h, 'none', dark, z=4)
+    pos = start + r * scale
+    ax.plot([pos, pos], [lower - 2, upper + h + 2], color=INK, lw=1, ls=(0, (2.1, 1.1)), zorder=5)
+    txt(mid, bot - 77, f'Pivot {ex["centre"][pivot]}     support {low} to {high - 1}', color=teal)
+    txt(mid, bot - 90.400, 'Escape uses reference + residual')
+
+    # (d) The membership test uses the summed distribution, even
+    # though the bracket comes from a single forecast.
+    x0, unit = 8, 14
+    origin = low
+    for k, (test, u, v) in enumerate(zip(ex['probe'], ex['probe_start'], ex['probe_end'])):
+        assert low <= test < high
+        y = bot - 22.1 - 12 * k
+        for value in range(low, high):
+            l = x0 + unit * (value - origin)
+            colour = (sand if test == x else pale) if value == test else 'white'
+            slab(l, l + unit, y - 5.6, y + 5.6, colour, dark if value == test else '#aab7c2', 3)
+            txt(l + unit / 2, y, value)
+        if r >= v:
+            low, direction = test + 1, 'too low'
+        elif r < u:
+            high, direction = test, 'too high'
         else:
-            text = f'found: step {probe}'
-        put(column(hi) + step if n < 3 else column(v + 1) + 4, y + 2.4, text, ha='right' if n < 3 else 'left')
-    # Flow from the value to its interval and from the selected block to the search.
-    lane = bottom - 10.5
-    arrow(ax, [(column(v) + step / 2, base - 13), (column(v) + step / 2, lane), (20, lane), (20, strip1 + h + 14)])
-    arrow(ax, [(pivot, strip2 - .3), (pivot, strip2 - 6), (254.5, strip2 - 6), (254.5, first + row / 2 - .7), (x0 - 1, first + row / 2 - .7)])
-    for x, text, y in [(60, '(a) records', lane - 11), (185, '(b) forecasts', lane - 11), (332, '(c) window of the summed mass', lane - 11), (122, '(d) intervals of values, blocks of centres', 2.6), (330, '(e) search', 2.6)]:
-        put(x, y, text, ha='center')
+            assert test == x and k == 3
+            direction = 'found'
+        txt(144, y, direction, color=teal if test == x else dark)
+    txt((left + cut) / 2, bot - 72.400, 'Update the model and restore fields')
+    slab(left + 4, cut - 4, floor + 3, floor + 16, 'white', teal)
+    txt((left + cut) / 2, floor + 9.7, records[i])
+    flow(cut + 1, top - 49, joint - 1, top - 49)
+    flow(joint - 1, bot - 44, cut + 1, bot - 44)
+    for x0 in (146.5, 303):
+        flow(x0, top_base, x0, hi)
+    flow(303, lo, 303, bot)
     save(fig, out, 'overview', pdf)
 
 
 def arithmetic(data, out, pdf):
     e = data['three_centres']
-    height = 123
+    height = 146
     fig, ax = canvas(height, 2)
     put = writer(ax)
     support = {r[0]: r for r in e['support']}
@@ -170,7 +209,7 @@ def arithmetic(data, out, pdf):
     solid, light = [BLUE, ORANGE, GREEN], ['#a9c3e4', '#f0bd98', '#d3e8e1']
     v = e['value']
     # (a) One row for each spike and each profile.
-    x0, cell, high, top = 62, 11.6, 11.4, height - 12.3
+    x0, cell, high, top = 62, 11.6, 13.275, height - 12.3
     values = range(2, 10)
     put(x0 - 5, top, 'value', ha='right')
     for n, value in enumerate(values):
@@ -199,7 +238,7 @@ def arithmetic(data, out, pdf):
     r = support[v]
     fine = [(r[(11 if kind else 3) + j], j, kind) for j in range(3) for kind in range(2) if r[(11 if kind else 3) + j]]
     grouped = [(sum(m for m, q, _ in fine if q == j), j) for j in range(3) if any(q == j for _, q, _ in fine)]
-    y = [top - 4.5, top - 24.5, top - 41.5, top - 72]
+    y = [top - 4.5, top - 28.950, top - 50.700, top - 92.500]
     bits = lambda m: f"{math.log2(e['total'] / m):.2f} bits"
     put(left - 5, y[0] + 3, 'value ranks', ha='right')
     for value, begin, m in (q[:3] for q in e['support']):
@@ -221,7 +260,7 @@ def arithmetic(data, out, pdf):
         box(ax, at(start), y[2], m * unit, h, face=(light if kind else solid)[j], lw=.5)
         put(at(start + m / 2), y[2] + 3, str(m), ha='center')
         place = [(at(start + m) - 1, 'right'), (at(start + m / 2) + 1, 'center'), (at(start) + 3.5, 'left')][n]
-        put(place[0], y[2] - 10, f"{names[j]} {'profile' if kind else 'spike'}", ha=place[1])
+        put(place[0], y[2] - 11.5, f"{names[j]} {'profile' if kind else 'spike'}", ha=place[1])
         start += m
     put(at(start) + 5, y[2] + 3, bits(max(m for m, _, _ in fine)))
     put(left - 5, y[3] + 3, 'centre blocks', ha='right')
@@ -234,7 +273,7 @@ def arithmetic(data, out, pdf):
     box(ax, at(start), y[3], e['escape'] * unit, h, face='#e1e4e8', lw=.5)
     put(at(start + e['escape'] / 2), y[3] + 3, 'E', ha='center')
     rx = at(e['rank'] + .5)
-    for low, up in [(y[0] - 2, y[0]), (y[1] + h, y[0]), (y[3] + h, y[2] - 11.5), (y[3] - 3, y[3])]:
+    for low, up in [(y[1] + h, y[0]), (y[3] + h, y[2] - 13.2), (y[3] - 3, y[3])]:
         ax.plot([rx, rx], [low, up], color=INK, lw=.9, zorder=7)
     for rank in (0, e['start'], e['start'] + e['mass'], 24, e['total']):
         ax.plot([at(rank)] * 2, [y[3] - 3, y[3]], color=INK, lw=.6)

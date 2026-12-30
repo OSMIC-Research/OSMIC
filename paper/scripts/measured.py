@@ -157,7 +157,8 @@ def values(results, published):
     tokens = lite[lite.token_match.eq(True)].groupby('method').size()
     assert tokens.to_dict() == {'LogLite-B': 16, 'LogLite-BL': 16, 'LogLite-BZ': 16, 'LogLite-b': 15} and lite.archive.notna().all()
     assert lite[lite.status.str.contains('exit')][['dataset', 'method']].values.tolist() == [['Mac', 'LogLite-b']]
-    assert set(exact('LogLite-B').dataset) == set(exact('LogLite-BL').dataset)
+    assert set(exact('LogLite-B').dataset) == set(exact('LogLite-BL').dataset) == set(exact('LogLite-BZ').dataset)
+    assert set(lite.dataset) - set(exact('LogLite-B').dataset) == {'Apache'}
     v['LiteBExact'], v['LitebExact'] = whole(len(exact('LogLite-B'))), {4: 'four'}[len(exact('LogLite-b'))]
     # Fast general compressors, in aggregate and on single sources
     fast = {k: d.table(k + '_summary').set_index('dataset').archive.loc[d.order] for k in ['gzip6', 'lz4', 'zstd3']}
@@ -282,8 +283,8 @@ def values(results, published):
 
 
 # Values that this module computes for comparison and the paper does not print.
-UNPRINTED = set('''BeatDenum CauseDown CentreBits CentreHighName  ColumnP ColumnThunder CoveredShare Escaped ExStart ExactRows ExactSpan GlobalThunder GmAll
-HardP HdFront HdGain HdRecovered HolmAllDS HolmThreeCR HolmThreeCS HolmThreeDS  LabFour LabOne LabZero LiteZ LnCS LnDS NearOnly OsGain OsLn
+UNPRINTED = set('''BeatDenum CauseDown CentreBits CentreHighName ColumnP ColumnThunder CoveredShare Escaped ExStart ExactRows ExactSpan GlobalThunder
+HardP HdFront HdGain HdRecovered HolmAllDS HolmThreeCR HolmThreeCS HolmThreeDS LabFour LabOne LabZero LnCS LnDS NearOnly OsGain OsLn
 OsLoss OsOur OsPlain PlainFaster PlainP PlainThunder ProbeEscaped ProbeMid ProbePivot ReplayDrift ShFront ShGain
 ShRecovered SignDS WideChannels WinsCS WinsDS XtCentre XtSaveSix ZkGain ZkLn ZkLoss ZkOur ZkPlain'''.split())
 

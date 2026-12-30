@@ -2,7 +2,7 @@
 
 OSMIC (Ordered-Support Mixture Integer Coding) is a lossless compressor for software logs. It codes each covered number under the summed integer mass of eight forecasts. The order of the forecast supports lets the decoder find it among at most eight positions with at most four interval evaluations.
 
-This package contains the codec, its tests, the experiment scripts and every numeric observation behind the tables and figures of the paper. It contains no log data.
+This package contains the codec, its tests, the experiment scripts and every numeric observation behind the tables and figures of the paper. The example in Figure 1 uses generated records. No benchmark log text is included.
 
 ## Quick start
 
@@ -58,7 +58,7 @@ The frozen source keeps its original identifiers. The table lists each one once.
 | `v2_winner` | One centre by residual length |
 | `matched` | XZ filter of OSMIC on raw blocks |
 | `LN`, `LNP` | LogNexus with four cores, LogNexus-P with 16 cores |
-| `Denum4` | Denum with four concurrent blocks |
+| `Denum4` | Denum with up to four concurrent blocks |
 
 ## Contents
 
